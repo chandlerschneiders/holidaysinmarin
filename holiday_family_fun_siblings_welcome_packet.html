@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Holiday Family Fun — Christmas by the Bay (2026)</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Google Fonts: Playfair Display, Courier Prime, and Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FAF6F0',
+            parchment: '#F3ECE0',
+            crimson: '#B91C1C',
+            crimsonDark: '#8F1515',
+            evergreen: '#1B4332',
+            evergreenLight: '#2D6A4F',
+            ink: '#1A2421',
+            goldAccent: '#C9A227',
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            mono: ['"Courier Prime"', 'monospace'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Base High-Contrast Styling */
+    body {
+      background-color: #FAF6F0;
+      color: #1A2421;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Vintage Postcard Red & Green Striped Border */
+    .postcard-airmail-border {
+      background: repeating-linear-gradient(
+        -45deg,
+        #B91C1C 0px,
+        #B91C1C 14px,
+        #FAF6F0 14px,
+        #FAF6F0 24px,
+        #1B4332 24px,
+        #1B4332 38px,
+        #FAF6F0 38px,
+        #FAF6F0 48px
+      );
+      padding: 8px;
+      border-radius: 24px;
+    }
+
+    /* Subtle Vintage Paper Texture Effect */
+    .vintage-card {
+      background-color: #FFFDF9;
+      background-image: radial-gradient(rgba(27, 67, 50, 0.04) 1px, transparent 0);
+      background-size: 20px 20px;
+      color: #1A2421;
+    }
+
+    /* Perforated Stamp Edge */
+    .postage-stamp {
+      border: 3px dashed #B91C1C;
+      background-color: #FAF6F0;
+      box-shadow: 0 2px 6px rgba(26, 36, 33, 0.08);
+    }
+
+    /* Gentle Bounce Animation for Down Arrow */
+    @keyframes gentleBounce {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(7px);
+      }
+    }
+    .animate-gentle-bounce {
+      animation: gentleBounce 2.2s infinite ease-in-out;
+    }
+
+    /* Snowfall Canvas Overlay */
+    #snow-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    /* Print / Save PDF Optimization */
+    @media print {
+      .no-print,
+      #snow-canvas {
+        display: none !important;
+      }
+
+      body {
+        background-color: #FFFFFF !important;
+        color: #1A2421 !important;
+        font-size: 11pt;
+      }
+
+      .print-break-after {
+        page-break-after: always;
+        break-after: page;
+      }
+
+      .print-avoid-break {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      .postcard-airmail-border {
+        box-shadow: none !important;
+        border: 2px solid #B91C1C;
+      }
+
+      .vintage-card {
+        box-shadow: none !important;
+        background-image: none !important;
+        background-color: #FFFFFF !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-cream text-ink antialiased selection:bg-crimson selection:text-cream">
+
+  <!-- Optional Gentle Snowfall Canvas -->
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+  <!-- Top Controls Bar (Hidden on Print) -->
+  <header class="no-print sticky top-0 z-50 bg-cream/95 backdrop-blur-md border-b-2 border-evergreen/20 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-crimson text-cream font-serif font-bold text-sm shadow-sm">
+          NP
+        </span>
+        <div>
+          <p class="font-mono text-xs uppercase tracking-widest text-crimson font-bold">North Pole Express • Siblings Edition</p>
+          <p class="text-xs text-evergreen font-medium">Dec 21 – Dec 31, 2026 • Marin &amp; Bay Area</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <!-- Snowfall Toggle Button -->
+        <button
+          id="snow-toggle-btn"
+          type="button"
+          onclick="toggleSnowfall()"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border-2 border-evergreen bg-parchment text-evergreen font-semibold text-xs sm:text-sm hover:bg-evergreen hover:text-cream transition-colors cursor-pointer"
+          aria-pressed="true"
+        >
+          <span id="snow-icon" aria-hidden="true">❄️</span>
+          <span id="snow-label">Snow: On</span>
+        </button>
+
+        <!-- Print / Save PDF Button -->
+        <button
+          type="button"
+          onclick="window.print()"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-crimson text-cream font-semibold text-xs sm:text-sm shadow-sm hover:bg-crimsonDark transition-colors cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z" />
+          </svg>
+          <span>Print / Save PDF</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Packet Container -->
+  <main class="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-12">
+
+    <!-- =========================================================
+         SECTION 1: COVER / FIRST PAGE POSTCARD
+         ========================================================= -->
+    <section aria-label="Welcome Packet Cover" class="print-break-after">
+      <div class="postcard-airmail-border shadow-xl">
+        <div class="vintage-card rounded-[18px] border-2 border-evergreen/30 p-5 sm:p-8 md:p-10 relative overflow-hidden">
+
+          <!-- Top Postcard Metadata Header -->
+          <div class="flex flex-wrap items-center justify-between gap-4 pb-5 mb-6 border-b-2 border-dashed border-crimson/35">
+            <div class="space-y-1">
+              <span class="inline-block px-3 py-1 rounded-full bg-evergreen text-cream font-mono text-xs font-bold tracking-wider uppercase">
+                Official Holiday Dispatch • Siblings Edition
+              </span>
+              <p class="font-mono text-xs sm:text-sm text-evergreen font-bold pt-1">
+                MARIN COUNTY &amp; SAN FRANCISCO BAY • DEC 21 – 31
+              </p>
+            </div>
+
+            <!-- Vintage Postage Stamp Badge -->
+            <div class="postage-stamp rounded-xl px-4 py-2.5 text-center transform rotate-2">
+              <p class="font-mono text-[10px] uppercase tracking-widest text-crimson font-bold">North Pole Post</p>
+              <p class="font-serif text-xl sm:text-2xl font-extrabold text-evergreen leading-tight">2026</p>
+              <p class="font-mono text-[10px] uppercase tracking-wider text-ink font-semibold">First Class</p>
+            </div>
+          </div>
+
+          <!-- Cover Title, Subtitle & Featured Year -->
+          <div class="text-center max-w-2xl mx-auto mb-6 sm:mb-8">
+            <h1 class="font-serif text-4xl sm:text-5xl md:text-6xl font-extrabold text-crimson tracking-tight leading-tight">
+              Holiday Family Fun
+            </h1>
+            <p class="font-serif italic text-2xl sm:text-3xl text-evergreen font-semibold mt-2">
+              Christmas by the Bay
+            </p>
+            <div class="mt-4 inline-flex items-center gap-3 px-5 py-1.5 rounded-full bg-parchment border-2 border-crimson/40">
+              <span class="w-2.5 h-2.5 rounded-full bg-crimson"></span>
+              <span class="font-mono text-base sm:text-lg font-bold tracking-widest text-evergreen">EDITION 2026</span>
+              <span class="w-2.5 h-2.5 rounded-full bg-evergreen"></span>
+            </div>
+          </div>
+
+          <!-- Vintage Holiday Postcard Cover Illustration -->
+          <div class="relative rounded-2xl border-4 border-evergreen bg-parchment p-2 sm:p-3 shadow-md">
+            <img
+              id="cover-postcard-img"
+              src="GEM_PHOTO_A9835CE2-F4E4-4585-8C77-8C88F36C6107_L0_001_recent_photo_2469D6FC-F84C-4F76-8889-C5BED7FD35D3.jpg"
+              alt="Holiday Family Fun — Christmas by the Bay 2026 Vintage Holiday Postcard"
+              class="w-full h-auto rounded-xl object-cover block"
+            />
+          </div>
+
+          <!-- Postcard Footer Strip -->
+          <div class="mt-6 pt-4 border-t-2 border-dashed border-evergreen/30 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-ink">
+            <span class="font-bold text-evergreen">PASSENGERS: KYLIE, MAT, CAM &amp; TRISTAN</span>
+            <span class="font-bold text-crimson">HOST CREW: CHANDLER, CHARLIE, SADIE &amp; LOGAN</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Festive Downward Arrow Indicator -->
+      <div class="no-print mt-8 flex flex-col items-center justify-center text-center">
+        <a
+          href="#welcome-and-rhythm"
+          class="group inline-flex flex-col items-center gap-2 px-6 py-3 rounded-2xl bg-parchment border-2 border-evergreen/30 hover:border-crimson transition-colors"
+        >
+          <span class="font-mono text-xs uppercase tracking-widest font-bold text-evergreen group-hover:text-crimson">
+            Open Welcome Dispatch &amp; Schedule
+          </span>
+          <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-crimson text-cream shadow-md animate-gentle-bounce">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </span>
+        </a>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 2: WELCOME POEM & DAILY RHYTHM CHEAT SHEET
+         ========================================================= -->
+    <div id="welcome-and-rhythm" class="grid grid-cols-1 lg:grid-cols-12 gap-8 scroll-mt-20 print-break-after">
+
+      <!-- Welcome Poem Card (Left-Aligned Clean Serif Text, Non-Cursive) -->
+      <section aria-labelledby="poem-heading" class="lg:col-span-5 print-avoid-break">
+        <div class="h-full rounded-2xl border-2 border-crimson bg-FFFDF9 vintage-card p-6 sm:p-7 shadow-md flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 pb-3 mb-4 border-b-2 border-crimson/25">
+              <span class="font-mono text-xs uppercase tracking-widest font-bold text-crimson">
+                Special Holiday Dispatch
+              </span>
+              <span class="text-lg" aria-hidden="true">🚂</span>
+            </div>
+
+            <h2 id="poem-heading" class="font-serif text-2xl font-bold text-evergreen mb-4">
+              Welcome to Marin!
+            </h2>
+
+            <!-- Clean Left-Aligned Non-Cursive Poem -->
+            <div class="font-serif text-[15px] sm:text-base leading-relaxed text-ink space-y-3 text-left">
+              <p>
+                ’Twas the month before Christmas, and all through the Bay,<br />
+                The Schneiders were gearing for holiday play—<br />
+                With two under two, and each sweet little one<br />
+                A delicate sugarplum fairy at run.
+              </p>
+              <p>
+                Since fairies don’t travel or nap well on a plane,<br />
+                Or handle long miles in the wind or the rain,<br />
+                The rest of the crew braved the trek from afar,<br />
+                By highway and skyway, by wing and by car:
+              </p>
+              <p>
+                From L.A. came Kylie by flight with cheer,<br />
+                While Mat drove up Tuesday to join the crew here;<br />
+                From Boston flew Cam with his Tristy in tow,<br />
+                And Dad made the drive through the winter’s crisp glow.
+              </p>
+              <p class="font-semibold text-evergreen">
+                Now all the whole family is gathered in Marin,<br />
+                Where stockings are hung and the magic begins!
+              </p>
+            </div>
+          </div>
+
+          <div class="mt-6 pt-3 border-t border-dashed border-evergreen/30 font-mono text-xs text-evergreen font-bold">
+            POSTMARKED: KENTFIELD, CA • DECEMBER 2026
+          </div>
+        </div>
+      </section>
+
+      <!-- Daily Rhythm Cheat Sheet (Two Under Two) -->
+      <section aria-labelledby="rhythm-heading" class="lg:col-span-7 print-avoid-break">
+        <div class="h-full rounded-2xl border-2 border-evergreen vintage-card p-6 sm:p-7 shadow-md">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b-2 border-evergreen/25">
+            <div>
+              <span class="font-mono text-xs uppercase tracking-widest font-bold text-evergreen">
+                Two Under Two • Household Flow
+              </span>
+              <h2 id="rhythm-heading" class="font-serif text-2xl font-bold text-crimson mt-0.5">
+                Daily Rhythm Cheat Sheet
+              </h2>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-crimson/10 border border-crimson/30 font-mono text-xs font-bold text-crimson">
+              Sadie &amp; Logan
+            </span>
+          </div>
+
+          <!-- Highlighted Afternoon Free-Time Callout -->
+          <div class="mb-5 rounded-xl bg-parchment border-l-4 border-evergreen p-3.5 text-sm text-ink">
+            <p class="font-semibold text-evergreen">
+              Afternoon Nap Window (~1:00 PM – 4:00 PM) = Adult Free Time!
+            </p>
+            <p class="mt-1 text-ink">
+              Both girls nap during this block. Everyone is encouraged to get out and do their own thing—walks, workouts, errands, or naps of your own!
+            </p>
+          </div>
+
+          <!-- Rhythm Timeline List -->
+          <ul class="space-y-2.5 text-sm">
+            <li class="flex items-start gap-3 p-2 rounded-xl bg-cream/80 border border-evergreen/15">
+              <span class="font-mono font-bold text-crimson whitespace-nowrap min-w-[115px]">7:00 AM</span>
+              <div>
+                <span class="font-bold text-evergreen">Wake-Up &amp; Breakfast:</span>
+                <span class="text-ink"> Girls wake up, play, and eat breakfast.</span>
+              </div>
+            </li>
+
+            <li class="flex items-start gap-3 p-2 rounded-xl bg-cream/80 border border-evergreen/15">
+              <span class="font-mono font-bold text-crimson whitespace-nowrap min-w-[115px]">~8:30 AM</span>
+              <div>
+                <span class="font-bold text-evergreen">Logan’s Morning Nap:</span>
+                <span class="text-ink"> Logan takes a morning nap (flexible—can be taken on the go).</span>
+              </div>
+            </li>
+
+            <li class="flex items-start gap-3 p-2 rounded-xl bg-cream/80 border border-evergreen/15">
+              <span class="font-mono font-bold text-crimson whitespace-nowrap min-w-[115px]">Morning</span>
+              <div>
+                <span class="font-bold text-evergreen">Family Outing or Activity:</span>
+                <span class="text-ink"> Usually our main morning adventure together.</span>
+              </div>
+            </li>
+
+            <li class="flex items-start gap-3 p-2 rounded-xl bg-parchment border border-evergreen/30">
+              <span class="font-mono font-bold text-crimson whitespace-nowrap min-w-[115px]">~1:00–4:00 PM</span>
+              <div>
+                <span class="font-bold text-evergreen">Afternoon Nap Window:</span>
+                <span class="text-ink"> Both girls nap. Walks, workouts, errands, or naps encouraged!</span>
+              </div>
+            </li>
+
+            <li class="flex items-start gap-3 p-2 rounded-xl bg-cream/80 border border-evergreen/15">
+              <span class="font-mono font-bold text-crimson whitespace-nowrap min-w-[115px]">Late Afternoon</span>
+              <div>
+                <span class="font-bold text-evergreen">Family Outing or Activity:</span>
+                <span class="text-ink"> Post-nap fun with the girls (late afternoon / early evening).</span>
+              </div>
+            </li>
+
+            <li class="flex items-start gap-3 p-2 rounded-xl bg-cream/80 border border-evergreen/15">
+              <span class="font-mono font-bold text-crimson whitespace-nowrap min-w-[115px]">~5:00–5:30 PM</span>
+              <div>
+                <span class="font-bold text-evergreen">Logan’s Catnap:</span>
+                <span class="text-ink"> Quick late-afternoon snooze for Logan.</span>
+              </div>
+            </li>
+
+            <li class="flex items-start gap-3 p-2 rounded-xl bg-cream/80 border border-evergreen/15">
+              <span class="font-mono font-bold text-crimson whitespace-nowrap min-w-[115px]">~6:00 PM</span>
+              <div>
+                <span class="font-bold text-evergreen">Dinner:</span>
+                <span class="text-ink"> Family dinner time.</span>
+              </div>
+            </li>
+
+            <li class="flex items-start gap-3 p-2 rounded-xl bg-cream/80 border border-evergreen/15">
+              <span class="font-mono font-bold text-crimson whitespace-nowrap min-w-[115px]">7:30 PM</span>
+              <div>
+                <span class="font-bold text-evergreen">Logan’s Bedtime:</span>
+                <span class="text-ink"> Lights out for Logan.</span>
+              </div>
+            </li>
+
+            <li class="flex items-start gap-3 p-2 rounded-xl bg-cream/80 border border-evergreen/15">
+              <span class="font-mono font-bold text-crimson whitespace-nowrap min-w-[115px]">8:00 PM</span>
+              <div>
+                <span class="font-bold text-evergreen">Sadie’s Bedtime:</span>
+                <span class="text-ink"> Lights out for Sadie.</span>
+              </div>
+            </li>
+
+            <li class="flex items-start gap-3 p-2 rounded-xl bg-crimson/10 border border-crimson/30">
+              <span class="font-mono font-bold text-crimson whitespace-nowrap min-w-[115px]">After 8:00 PM</span>
+              <div>
+                <span class="font-bold text-crimson">Grown-Ups’ After-Hours:</span>
+                <span class="text-ink"> Fun post-bedtime games, trivia, and tournaments once the girls are asleep!</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </section>
+    </div>
+
+    <!-- =========================================================
+         SECTION 3: SIBLINGS' SCHEDULE (DEC 21 – DEC 31)
+         ========================================================= -->
+    <section id="schedule-section" aria-labelledby="schedule-heading" class="space-y-6">
+      <div class="rounded-2xl border-2 border-evergreen vintage-card p-6 sm:p-8 shadow-md">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b-2 border-dashed border-crimson/35">
+          <div>
+            <span class="font-mono text-xs uppercase tracking-widest font-bold text-crimson">
+              Official North Pole Express Timetable
+            </span>
+            <h2 id="schedule-heading" class="font-serif text-3xl sm:text-4xl font-bold text-evergreen mt-1">
+              Siblings’ Itinerary (Dec 21 – Dec 31)
+            </h2>
+            <p class="text-sm text-ink mt-1">
+              Select a view below to focus on specific travel days, out-of-the-house excursions, or strict reservation times.
+            </p>
+          </div>
+        </div>
+
+        <!-- Single-Select View Filter Pills -->
+        <div class="no-print mt-5 flex flex-wrap items-center gap-2.5" role="tablist" aria-label="Schedule View Filters">
+          <button
+            type="button"
+            role="tab"
+            data-filter="all"
+            aria-selected="true"
+            onclick="setScheduleFilter('all')"
+            class="filter-pill px-4 py-2.5 rounded-xl font-semibold text-xs sm:text-sm border-2 transition-all cursor-pointer bg-evergreen text-cream border-evergreen shadow-sm"
+          >
+            All Days
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            data-filter="arrivals"
+            aria-selected="false"
+            onclick="setScheduleFilter('arrivals')"
+            class="filter-pill px-4 py-2.5 rounded-xl font-semibold text-xs sm:text-sm border-2 transition-all cursor-pointer bg-parchment text-ink border-evergreen/30 hover:border-evergreen"
+          >
+            Arrivals &amp; Departures
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            data-filter="outings"
+            aria-selected="false"
+            onclick="setScheduleFilter('outings')"
+            class="filter-pill px-4 py-2.5 rounded-xl font-semibold text-xs sm:text-sm border-2 transition-all cursor-pointer bg-parchment text-ink border-evergreen/30 hover:border-evergreen"
+          >
+            Outings Out of the House
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            data-filter="reservations"
+            aria-selected="false"
+            onclick="setScheduleFilter('reservations')"
+            class="filter-pill px-4 py-2.5 rounded-xl font-semibold text-xs sm:text-sm border-2 transition-all cursor-pointer bg-parchment text-ink border-evergreen/30 hover:border-evergreen"
+          >
+            Reservations &amp; Strict Times
+          </button>
+        </div>
+
+        <!-- Active Filter Summary Banner (Shown when filtered) -->
+        <div id="filter-banner" class="hidden mt-4 rounded-xl bg-crimson/10 border border-crimson/35 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <p id="filter-banner-text" class="text-xs sm:text-sm font-semibold text-crimson"></p>
+          <button
+            type="button"
+            onclick="setScheduleFilter('all')"
+            class="no-print text-xs font-mono font-bold uppercase underline text-evergreen hover:text-crimson cursor-pointer"
+          >
+            Show All Days
+          </button>
+        </div>
+
+        <!-- Rendered Day Cards Container -->
+        <div id="schedule-days-container" class="mt-6 space-y-5"></div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="text-center pb-8 pt-2 font-mono text-xs text-evergreen font-semibold">
+      NORTH POLE EXPRESS • HOLIDAY FAMILY FUN 2026 • CHRISTMAS BY THE BAY
+    </footer>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. SIBLINGS SCHEDULE DATA (DEC 21 – DEC 31)
+    // =========================================================================
+    const SCHEDULE_DATA = [
+      {
+        date: 'Monday, Dec 21',
+        title: 'Welcome & Arrivals',
+        badge: 'Kickoff',
+        items: [
+          {
+            slot: 'Daytime',
+            text: 'Family arrivals (Dad, Cam & Tristan) & settling in',
+            tags: ['arrivals'],
+            highlight: 'Travel Day',
+          },
+          {
+            slot: 'Evening',
+            text: 'Open / Relaxed Welcome Night',
+            tags: [],
+          },
+        ],
+      },
+      {
+        date: 'Tuesday, Dec 22',
+        title: 'Holiday Magic, Mat’s Arrival & Gingerbread',
+        items: [
+          {
+            slot: 'Morning',
+            text: 'The Christmas House at West End Nursery (San Rafael) + local nature walk',
+            tags: ['outings'],
+          },
+          {
+            slot: 'Afternoon',
+            text: 'Mat arrives',
+            tags: ['arrivals'],
+            highlight: 'Arrival',
+          },
+          {
+            slot: 'Afternoon',
+            text: 'Gingerbread House Showdown (teams TBD)',
+            tags: [],
+          },
+        ],
+      },
+      {
+        date: 'Wednesday, Dec 23',
+        title: 'Kylie Arrives, Petaluma & Lights',
+        items: [
+          {
+            slot: 'Morning',
+            text: 'Kylie arrives',
+            tags: ['arrivals'],
+            highlight: 'Arrival',
+          },
+          {
+            slot: 'Morning (11:45 AM)',
+            text: 'Brewsters Beer Garden (Petaluma) — Reservation at 11:45 AM',
+            tags: ['outings', 'reservations'],
+            highlight: 'Booked • 11:45 AM',
+          },
+          {
+            slot: 'Evening',
+            text: 'Holiday Light Spectacular at Marin Center (San Rafael)',
+            tags: ['outings'],
+          },
+          {
+            slot: 'After Bedtime',
+            text: 'Mario Kart Tournament',
+            tags: [],
+          },
+        ],
+      },
+      {
+        date: 'Thursday, Dec 24',
+        title: 'Christmas Eve',
+        items: [
+          {
+            slot: 'Morning',
+            text: 'Family Tennis & Pickleball Tournament',
+            tags: [],
+          },
+          {
+            slot: 'Evening (5:15 PM)',
+            text: 'Christmas Eve Dinner at Salito’s Crab House & Prime Rib (Sausalito) — Reservation at 5:15 PM',
+            tags: ['outings', 'reservations'],
+            highlight: 'Booked • 5:15 PM',
+          },
+          {
+            slot: 'After Bedtime',
+            text: 'White Christmas Movie Showing',
+            tags: [],
+          },
+        ],
+      },
+      {
+        date: 'Friday, Dec 25',
+        title: 'Christmas Day',
+        badge: '🎄 Christmas',
+        items: [
+          {
+            slot: 'Morning',
+            text: 'Holiday Pajama Pancake & Waffle Bar & Gift Exchange',
+            tags: [],
+          },
+          {
+            slot: 'Afternoon',
+            text: 'Extreme Santa Toss',
+            tags: [],
+          },
+          {
+            slot: 'After Bedtime',
+            text: 'Family & Holiday Trivia',
+            tags: [],
+          },
+        ],
+      },
+      {
+        date: 'Saturday, Dec 26',
+        title: 'Parent Handoff & Kitchen Showdown',
+        items: [
+          {
+            slot: 'Daytime',
+            text: 'Dad departs; Mom arrives (Optional gym outing)',
+            tags: ['arrivals'],
+            highlight: 'Travel Handoff',
+          },
+          {
+            slot: 'Afternoon / Early Evening',
+            text: 'Family "Chopped" Cooking Competition',
+            tags: [],
+          },
+          {
+            slot: 'After Bedtime',
+            text: 'Board Game & Card Tournament',
+            tags: [],
+          },
+        ],
+      },
+      {
+        date: 'Sunday, Dec 27',
+        title: 'Charlie’s Birthday!',
+        badge: '🎂 Charlie’s B-Day',
+        items: [
+          {
+            slot: 'Morning',
+            text: 'Subpar Miniature Golf at Ghirardelli Square (San Francisco)',
+            tags: ['outings'],
+          },
+          {
+            slot: 'Afternoon',
+            text: 'Birthday Beer Tasting',
+            tags: [],
+          },
+          {
+            slot: 'Evening',
+            text: 'Kylie working evening locum shift',
+            tags: ['arrivals'],
+            highlight: 'Locum Shift',
+          },
+        ],
+      },
+      {
+        date: 'Monday, Dec 28',
+        title: 'Mom’s Christmas Celebration',
+        items: [
+          {
+            slot: 'Morning',
+            text: 'Christmas Gift Exchange with Mom',
+            tags: [],
+          },
+          {
+            slot: 'Late Afternoon / Evening',
+            text: 'Hot Cocoa Walk at The Village / Town Center Corte Madera + Christmas Dinner',
+            tags: ['outings'],
+          },
+        ],
+      },
+      {
+        date: 'Tuesday, Dec 29',
+        title: 'Napa Winter Day Trip',
+        items: [
+          {
+            slot: 'Afternoon & Evening',
+            text: 'Merry Meritage Ice Skating & Winter Village (Napa)',
+            tags: ['outings', 'reservations'],
+            highlight: 'Timed Session',
+          },
+        ],
+      },
+      {
+        date: 'Wednesday, Dec 30',
+        title: 'Redwoods, Bay & Slopes',
+        items: [
+          {
+            slot: 'Morning',
+            text: 'Cam & Tristan depart',
+            tags: ['arrivals'],
+            highlight: 'Departure',
+          },
+          {
+            slot: 'Morning',
+            text: 'Mat & Charlie head to Tahoe for a day ski trip',
+            tags: ['arrivals'],
+            highlight: 'Ski Day Away',
+          },
+          {
+            slot: 'Morning',
+            text: 'Bay Area Discovery Museum (Sausalito) for the rest of the crew',
+            tags: ['outings'],
+          },
+          {
+            slot: 'Afternoon',
+            text: 'West End Nursery (or flexible local outing)',
+            tags: ['outings'],
+          },
+        ],
+      },
+      {
+        date: 'Thursday, Dec 31',
+        title: 'New Year’s Eve',
+        badge: '✨ NYE',
+        items: [
+          {
+            slot: 'Morning',
+            text: 'Open / Flexible Morning',
+            tags: [],
+          },
+          {
+            slot: 'Evening',
+            text: 'New Year’s Eve Dinner Out',
+            tags: ['outings', 'reservations'],
+            highlight: 'Dinner Reservation',
+          },
+        ],
+      },
+    ];
+
+    const FILTER_DESCRIPTIONS = {
+      arrivals: 'Focused View: Arrivals, Departures, Tahoe Ski Day & Kylie’s Locum Shift',
+      outings: 'Focused View: Outings Out of the House',
+      reservations: 'Focused View: Reservations & Strict Times',
+    };
+
+    let activeFilter = 'all';
+
+    // =========================================================================
+    // 2. SINGLE-SELECT FOCUSED VIEW RENDERER
+    // =========================================================================
+    function setScheduleFilter(filterKey) {
+      activeFilter = filterKey;
+
+      // Update pill styles
+      document.querySelectorAll('.filter-pill').forEach((btn) => {
+        const isSelected = btn.getAttribute('data-filter') === filterKey;
+        btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+        if (isSelected) {
+          btn.className =
+            'filter-pill px-4 py-2.5 rounded-xl font-semibold text-xs sm:text-sm border-2 transition-all cursor-pointer bg-evergreen text-cream border-evergreen shadow-sm';
+        } else {
+          btn.className =
+            'filter-pill px-4 py-2.5 rounded-xl font-semibold text-xs sm:text-sm border-2 transition-all cursor-pointer bg-parchment text-ink border-evergreen/30 hover:border-evergreen';
+        }
+      });
+
+      // Toggle filter banner
+      const banner = document.getElementById('filter-banner');
+      const bannerText = document.getElementById('filter-banner-text');
+      if (filterKey === 'all') {
+        banner.classList.add('hidden');
+      } else {
+        bannerText.textContent = FILTER_DESCRIPTIONS[filterKey] || '';
+        banner.classList.remove('hidden');
+      }
+
+      renderSchedule();
+    }
+
+    function renderSchedule() {
+      const container = document.getElementById('schedule-days-container');
+      container.innerHTML = '';
+
+      SCHEDULE_DATA.forEach((day) => {
+        // Filter items strictly so non-matching items disappear completely
+        const visibleItems =
+          activeFilter === 'all'
+            ? day.items
+            : day.items.filter((item) => item.tags && item.tags.includes(activeFilter));
+
+        // Skip entire day card if no items match the selected single-select filter
+        if (visibleItems.length === 0) {
+          return;
+        }
+
+        const dayCard = document.createElement('article');
+        dayCard.className =
+          'print-avoid-break rounded-2xl border-2 border-evergreen/25 bg-cream/90 p-5 shadow-sm';
+
+        // Day Header
+        const headerHtml = `
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-dashed border-evergreen/30">
+            <div class="flex flex-wrap items-baseline gap-2.5">
+              <span class="font-mono text-xs sm:text-sm font-bold uppercase tracking-wider text-crimson">
+                ${day.date}
+              </span>
+              <span class="hidden sm:inline text-evergreen/40">•</span>
+              <h3 class="font-serif text-xl font-bold text-evergreen">
+                ${day.title}
+              </h3>
+            </div>
+            ${
+              day.badge
+                ? `<span class="px-2.5 py-0.5 rounded-full bg-parchment border border-crimson/30 font-mono text-xs font-bold text-crimson">${day.badge}</span>`
+                : ''
+            }
+          </div>
+        `;
+
+        // Items List
+        const itemsHtml = visibleItems
+          .map((item) => {
+            const tagBadge = item.highlight
+              ? `<span class="inline-block px-2.5 py-0.5 rounded-md bg-crimson/10 border border-crimson/30 font-mono text-[11px] font-bold text-crimson whitespace-nowrap">${item.highlight}</span>`
+              : '';
+
+            return `
+              <li class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-4 py-2 px-3 rounded-xl bg-FFFDF9 border border-evergreen/15">
+                <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
+                  <span class="font-mono text-xs font-bold uppercase tracking-wide text-evergreen min-w-[145px]">
+                    ${item.slot}
+                  </span>
+                  <span class="text-sm sm:text-[15px] font-medium text-ink">
+                    ${item.text}
+                  </span>
+                </div>
+                ${tagBadge ? `<div class="self-start sm:self-center">${tagBadge}</div>` : ''}
+              </li>
+            `;
+          })
+          .join('');
+
+        dayCard.innerHTML = `${headerHtml}<ul class="space-y-2">${itemsHtml}</ul>`;
+        container.appendChild(dayCard);
+      });
+    }
+
+    // =========================================================================
+    // 3. GRACEFUL COVER IMAGE FALLBACK HANDLER
+    // =========================================================================
+    function handleCoverImageFallback(imgEl) {
+      imgEl.classList.add('hidden');
+      const fallback = document.getElementById('cover-image-fallback');
+      if (fallback) {
+        fallback.classList.remove('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 4. OPTIONAL GENTLE SNOWFALL ANIMATION
+    // =========================================================================
+    let snowEnabled = true;
+    let snowAnimId = null;
+    const snowflakes = [];
+
+    function initSnowfall() {
+      const canvas = document.getElementById('snow-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+
+      const flakeCount = 42;
+      snowflakes.length = 0;
+      for (let i = 0; i < flakeCount; i++) {
+        snowflakes.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: Math.random() * 2.6 + 1.2,
+          speedY: Math.random() * 0.75 + 0.3,
+          driftX: (Math.random() - 0.5) * 0.4,
+        });
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (snowEnabled) {
+          ctx.save();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.shadowColor = 'rgba(26, 36, 33, 0.25)';
+          ctx.shadowBlur = 4;
+          ctx.shadowOffsetX = 0;
+          ctx.shadowOffsetY = 1;
+          snowflakes.forEach((f) => {
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx.fill();
+
+            f.y += f.speedY;
+            f.x += f.driftX;
+
+            if (f.y > canvas.height) {
+              f.y = -5;
+              f.x = Math.random() * canvas.width;
+            }
+            if (f.x > canvas.width) f.x = 0;
+            if (f.x < 0) f.x = canvas.width;
+          });
+          ctx.restore();
+        }
+        snowAnimId = requestAnimationFrame(draw);
+      }
+
+      draw();
+    }
+
+    function toggleSnowfall() {
+      snowEnabled = !snowEnabled;
+      const btn = document.getElementById('snow-toggle-btn');
+      const label = document.getElementById('snow-label');
+      if (btn && label) {
+        btn.setAttribute('aria-pressed', snowEnabled ? 'true' : 'false');
+        label.textContent = snowEnabled ? 'Snow: On' : 'Snow: Off';
+      }
+    }
+
+    // Initialize on Window Load
+    window.onload = function () {
+      renderSchedule();
+      initSnowfall();
+    };
+  </script>
+</body>
+</html>
