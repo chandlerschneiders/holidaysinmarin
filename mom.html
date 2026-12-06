@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Holiday Family Fun — Mom's Edition (2026)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #FAF6F0;
+      --paper: #FFFDF9;
+      --crimson: #B91C1C;
+      --crimson-dark: #881313;
+      --pine: #1B4332;
+      --pine-light: #2D6A4F;
+      --ink: #1A2421;
+      --muted: #4A5552;
+      --gold: #C9A227;
+      --border: #D9CFC1;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background-color: var(--cream);
+      color: var(--ink);
+      font-family: 'Lora', Georgia, serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(250, 246, 240, 0.94);
+      backdrop-filter: blur(6px);
+      border-bottom: 2px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .edition-pill {
+      font-family: 'Courier Prime', monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--pine);
+      background: #E8F1EC;
+      border: 1.5px solid var(--pine);
+      border-radius: 999px;
+      padding: 4px 12px;
+    }
+    .controls {
+      display: flex;
+      gap: 8px;
+    }
+    .btn {
+      font-family: 'Courier Prime', monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      border-radius: 8px;
+      padding: 6px 12px;
+      border: 1.5px solid var(--pine);
+      background: var(--paper);
+      color: var(--pine);
+      transition: all 0.15s ease;
+    }
+    .btn:hover {
+      background: var(--pine);
+      color: #FFFFFF;
+    }
+    .btn-crimson {
+      border-color: var(--crimson);
+      color: var(--crimson);
+    }
+    .btn-crimson:hover {
+      background: var(--crimson);
+      color: #FFFFFF;
+    }
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 24px 16px 72px;
+      position: relative;
+      z-index: 10;
+    }
+    .postcard-cover {
+      background: var(--paper);
+      border-radius: 20px;
+      padding: 14px;
+      box-shadow: 0 12px 30px rgba(26, 36, 33, 0.12);
+      border: 4px solid transparent;
+      background-image: linear-gradient(var(--paper), var(--paper)),
+        repeating-linear-gradient(
+          -45deg,
+          var(--crimson) 0px,
+          var(--crimson) 14px,
+          #FFFFFF 14px,
+          #FFFFFF 24px,
+          var(--pine) 24px,
+          var(--pine) 38px,
+          #FFFFFF 38px,
+          #FFFFFF 48px
+        );
+      background-origin: border-box;
+      background-clip: padding-box, border-box;
+      text-align: center;
+    }
+    .cover-img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 12px;
+    }
+    .cover-caption {
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 0 6px;
+      font-family: 'Courier Prime', monospace;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .scroll-cue {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      text-decoration: none;
+      color: var(--crimson);
+      font-family: 'Courier Prime', monospace;
+      font-weight: 700;
+      font-size: 0.85rem;
+      margin: 22px auto 8px;
+      gap: 4px;
+    }
+    .scroll-cue span.arrow {
+      font-size: 1.4rem;
+      animation: bounce 1.8s infinite;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(5px); }
+    }
+    .stack-section {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      margin-top: 20px;
+    }
+    .card {
+      background: var(--paper);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 6px 18px rgba(26, 36, 33, 0.06);
+      position: relative;
+    }
+    .card-crimson {
+      border-top: 6px solid var(--crimson);
+    }
+    .card-pine {
+      border-top: 6px solid var(--pine);
+    }
+    .kicker {
+      font-family: 'Courier Prime', monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--crimson);
+      margin-bottom: 4px;
+    }
+    .card-pine .kicker { color: var(--pine); }
+    h2 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.75rem;
+      color: var(--pine);
+      margin: 0 0 14px;
+    }
+    .poem-body {
+      text-align: left;
+      font-size: 1.04rem;
+      color: var(--ink);
+    }
+    .poem-body p {
+      margin: 0 0 14px;
+    }
+    .poem-body p:last-child { margin-bottom: 0; }
+    .nap-banner {
+      background: #EEF6F1;
+      border-left: 5px solid var(--pine);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      color: var(--ink);
+    }
+    .nap-banner strong {
+      color: var(--pine);
+      display: block;
+      margin-bottom: 4px;
+      font-size: 1.02rem;
+    }
+    .rhythm-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 10px;
+    }
+    .rhythm-row {
+      display: grid;
+      grid-template-columns: 145px 1fr;
+      gap: 12px;
+      background: #F7F3EC;
+      border: 1px solid #E5DDD0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      align-items: baseline;
+    }
+    .rhythm-time {
+      font-family: 'Courier Prime', monospace;
+      font-weight: 700;
+      color: var(--crimson);
+      font-size: 0.88rem;
+    }
+    .schedule-header {
+      margin-top: 32px;
+      margin-bottom: 16px;
+    }
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 14px 0 20px;
+    }
+    .filter-btn {
+      font-family: 'Courier Prime', monospace;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 2px solid var(--pine);
+      background: var(--paper);
+      color: var(--pine);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .filter-btn.active {
+      background: var(--crimson);
+      border-color: var(--crimson);
+      color: #FFFFFF;
+    }
+    .filter-status {
+      font-family: 'Courier Prime', monospace;
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .days-grid {
+      display: grid;
+      gap: 16px;
+    }
+    .day-card {
+      background: var(--paper);
+      border: 2px solid var(--border);
+      border-left: 6px solid var(--pine);
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: 0 4px 12px rgba(26, 36, 33, 0.05);
+    }
+    .day-card.hidden, .event-item.hidden {
+      display: none !important;
+    }
+    .day-header {
+      border-bottom: 1px dashed var(--border);
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+    .day-date {
+      font-family: 'Courier Prime', monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--crimson);
+    }
+    .day-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.3rem;
+      color: var(--pine);
+      margin: 2px 0 0;
+    }
+    .event-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 10px;
+    }
+    .event-item {
+      display: grid;
+      grid-template-columns: 155px 1fr;
+      gap: 12px;
+      align-items: baseline;
+      padding: 6px 0;
+    }
+    .event-time {
+      font-family: 'Courier Prime', monospace;
+      font-weight: 700;
+      font-size: 0.86rem;
+      color: var(--pine);
+    }
+    .event-title {
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .event-note {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .tag {
+      display: inline-block;
+      font-family: 'Courier Prime', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    .tag-travel { background: #FEF3C7; color: #92400E; border: 1px solid #F59E0B; }
+    .tag-outing { background: #E0F2FE; color: #075985; border: 1px solid #38BDF8; }
+    .tag-res { background: #FEE2E2; color: #991B1B; border: 1px solid #F87171; }
+    @media (max-width: 600px) {
+      .rhythm-row, .event-item {
+        grid-template-columns: 1fr;
+        gap: 3px;
+      }
+    }
+    @media print {
+      #snow-canvas, .top-bar, .scroll-cue, .filter-bar, .filter-status {
+        display: none !important;
+      }
+      body { background: #FFFFFF; }
+      .container { max-width: 100%; padding: 0; }
+      .day-card { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snow-canvas"></canvas>
+
+  <div class="top-bar">
+    <span class="edition-pill">Mom's Edition • Dec 26–31</span>
+    <div class="controls">
+      <button class="btn" id="snow-toggle" type="button">Snow: On</button>
+      <button class="btn btn-crimson" type="button" onclick="window.print()">Print / Save PDF</button>
+    </div>
+  </div>
+
+  <main class="container">
+    <section class="postcard-cover">
+      <img class="cover-img" src="GEM_PHOTO_A9835CE2-F4E4-4585-8C77-8C88F36C6107_L0_001_recent_photo_2469D6FC-F84C-4F76-8889-C5BED7FD35D3.jpg" alt="Holiday Family Fun — Christmas by the Bay — 2026" />
+      <div class="cover-caption">
+        <span>NORTH POLE EXPRESS • MARIN &amp; BAY AREA DISPATCH</span>
+        <span>DECEMBER 2026</span>
+      </div>
+    </section>
+
+    <div style="text-align:center;">
+      <a class="scroll-cue" href="#welcome-and-rhythm">
+        <span>OPEN WELCOME PACKET</span>
+        <span class="arrow">↓</span>
+      </a>
+    </div>
+
+    <section id="welcome-and-rhythm" class="stack-section">
+      <article class="card card-crimson">
+        <div class="kicker">Special Holiday Dispatch</div>
+        <h2>Welcome to Marin!</h2>
+        <div class="poem-body">
+          <p>’Twas the month before Christmas, and all through the Bay,<br>The Schneiders were gearing for holiday play—<br>With two under two, and each sweet little one<br>A delicate sugarplum fairy at run.</p>
+<p>Since fairies don’t travel or nap well on a plane,<br>Or handle long miles in the wind or the rain,<br>The rest of the crew braved the trek from afar,<br>By highway and skyway, by wing and by car:</p>
+<p>From L.A. came Kylie by flight with cheer,<br>While Mat drove up Tuesday to join the crew here;<br>From Boston flew Cam with his Tristy in tow,<br>And Mom made the drive through the winter’s crisp glow.</p>
+<p>Now all the whole family is gathered in Marin,<br>Where stockings are hung and the festivities begin!<br>From cocoa and lights to a gingerbread fight,<br>Merry Christmas to all—and to all a fun night!</p>
+        </div>
+      </article>
+
+      <article class="card card-pine">
+        <div class="kicker">Two Under Two • Household Flow</div>
+        <h2>Here's a look at our days</h2>
+        <div class="nap-banner">
+          <strong>Afternoon Nap Window (~1:00 PM – 4:00 PM) = Adult Free Time!</strong>
+          Here's a cheat sheet for how our days typically go with the girls' schedule. The main thing to note is the afternoon nap really works best when we are at home for it so most of our days are set around a morning outing and afternoon activities. There's room for non-kid-friendly activities during the nap block or after bed!
+        </div>
+        <ul class="rhythm-list">
+          <li class="rhythm-row"><span class="rhythm-time">7:00 AM</span><span><strong>Wake-Up &amp; Breakfast:</strong> Girls wake up, play, and eat breakfast.</span></li>
+          <li class="rhythm-row"><span class="rhythm-time">~8:30 AM</span><span><strong>Logan’s Morning Nap:</strong> Flexible morning nap (can be taken on the go).</span></li>
+          <li class="rhythm-row"><span class="rhythm-time">Morning</span><span><strong>Family Outing or Activity:</strong> Usually our main morning adventure together.</span></li>
+          <li class="rhythm-row"><span class="rhythm-time">~1:00–4:00 PM</span><span><strong>Afternoon Nap Window:</strong> Both girls nap. Walks, workouts, errands, or naps encouraged!</span></li>
+          <li class="rhythm-row"><span class="rhythm-time">Late Afternoon</span><span><strong>Family Outing or Activity:</strong> Post-nap fun with the girls.</span></li>
+          <li class="rhythm-row"><span class="rhythm-time">~5:00–5:30 PM</span><span><strong>Logan’s Catnap:</strong> Quick late-afternoon snooze for Logan.</span></li>
+          <li class="rhythm-row"><span class="rhythm-time">~6:00 PM</span><span><strong>Dinner:</strong> Family dinner time.</span></li>
+          <li class="rhythm-row"><span class="rhythm-time">7:30 PM</span><span><strong>Logan’s Bedtime:</strong> Down for the night.</span></li>
+          <li class="rhythm-row"><span class="rhythm-time">8:00 PM</span><span><strong>Sadie’s Bedtime:</strong> Down for the night.</span></li>
+          <li class="rhythm-row"><span class="rhythm-time">After Bedtime</span><span><strong>Adult Hangout Time:</strong> Trivia, tournaments, movies, and holiday drinks!</span></li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="schedule-header">
+      <div class="kicker">Official Holiday Itinerary</div>
+      <h2>Schedule &amp; Focused Views</h2>
+      <div class="filter-bar" role="group" aria-label="Schedule Views">
+        <button class="filter-btn active" data-filter="all" type="button">Full Schedule</button>
+        <button class="filter-btn" data-filter="travel" type="button">Arrivals, Departures &amp; Away Shifts</button>
+        <button class="filter-btn" data-filter="outing" type="button">Outings Out of the House</button>
+        <button class="filter-btn" data-filter="res" type="button">Reservations &amp; Strict Times</button>
+      </div>
+      <div class="filter-status" id="filter-status">Showing all scheduled days and activities.</div>
+      <div class="days-grid" id="days-grid">
+        
+          <article class="day-card" data-categories="travel">
+            <header class="day-header">
+              <span class="day-date">Saturday, December 26</span>
+              <h3 class="day-title">Welcome Mom & Kitchen Showdown</h3>
+            </header>
+            <ul class="event-list">
+              
+              <li class="event-item" data-categories="travel">
+                <div class="event-time">Daytime</div>
+                <div class="event-body">
+                  <div class="event-title">Mom Arrives <span class="tag tag-travel">Arrival</span></div>
+                  <div class="event-note">Welcome to Marin! Optional gym outing / open daytime.</div>
+                </div>
+              </li>
+            
+              <li class="event-item" data-categories="">
+                <div class="event-time">Afternoon / Evening</div>
+                <div class="event-body">
+                  <div class="event-title">Family “Chopped” Cooking Competition </div>
+                  <div class="event-note">Mystery basket showdown in the kitchen.</div>
+                </div>
+              </li>
+            
+              <li class="event-item" data-categories="">
+                <div class="event-time">After Bedtime</div>
+                <div class="event-body">
+                  <div class="event-title">Board Game & Card Tournament </div>
+                  <div class="event-note">Adult game night after bedtime.</div>
+                </div>
+              </li>
+            
+            </ul>
+          </article>
+        
+          <article class="day-card" data-categories="outing res travel">
+            <header class="day-header">
+              <span class="day-date">Sunday, December 27</span>
+              <h3 class="day-title">Charlie’s Birthday!</h3>
+            </header>
+            <ul class="event-list">
+              
+              <li class="event-item" data-categories="outing res">
+                <div class="event-time">Morning</div>
+                <div class="event-body">
+                  <div class="event-title">Subpar Miniature Golf at Ghirardelli Square <span class="tag tag-outing">Outing / Timed</span></div>
+                  <div class="event-note">San Francisco birthday outing (opens 10:00 AM).</div>
+                </div>
+              </li>
+            
+              <li class="event-item" data-categories="">
+                <div class="event-time">Afternoon</div>
+                <div class="event-body">
+                  <div class="event-title">Birthday Beer Tasting </div>
+                  <div class="event-note">Celebrating Charlie (with NA craft options).</div>
+                </div>
+              </li>
+            
+              <li class="event-item" data-categories="travel">
+                <div class="event-time">Evening</div>
+                <div class="event-body">
+                  <div class="event-title">Kylie’s Evening Locum Shift <span class="tag tag-travel">Shift</span></div>
+                  <div class="event-note">Kylie is working an evening locum shift tonight.</div>
+                </div>
+              </li>
+            
+            </ul>
+          </article>
+        
+          <article class="day-card" data-categories="outing">
+            <header class="day-header">
+              <span class="day-date">Monday, December 28</span>
+              <h3 class="day-title">Mom’s Christmas Celebration</h3>
+            </header>
+            <ul class="event-list">
+              
+              <li class="event-item" data-categories="">
+                <div class="event-time">Morning</div>
+                <div class="event-body">
+                  <div class="event-title">Christmas Gift Exchange with Mom </div>
+                  <div class="event-note">Christmas morning round two under the tree.</div>
+                </div>
+              </li>
+            
+              <li class="event-item" data-categories="outing">
+                <div class="event-time">Late Afternoon / Evening</div>
+                <div class="event-body">
+                  <div class="event-title">Hot Cocoa Walk at Corte Madera + Christmas Dinner <span class="tag tag-outing">Outing</span></div>
+                  <div class="event-note">Strolling the holiday lights at The Village / Town Center Corte Madera.</div>
+                </div>
+              </li>
+            
+              <li class="event-item" data-categories="">
+                <div class="event-time">After Bedtime</div>
+                <div class="event-body">
+                  <div class="event-title">Watch Christmas Movies </div>
+                  <div class="event-note">Cozy holiday movie night after the girls are asleep.</div>
+                </div>
+              </li>
+            
+            </ul>
+          </article>
+        
+          <article class="day-card" data-categories="outing res">
+            <header class="day-header">
+              <span class="day-date">Tuesday, December 29</span>
+              <h3 class="day-title">Napa Winter Day Trip</h3>
+            </header>
+            <ul class="event-list">
+              
+              <li class="event-item" data-categories="outing res">
+                <div class="event-time">Afternoon & Evening</div>
+                <div class="event-body">
+                  <div class="event-title">Merry Meritage Ice Skating & Winter Village (Napa) <span class="tag tag-res">Outing / Timed</span></div>
+                  <div class="event-note">Outdoor skating, snowfall, and fire pit lounge at The Meritage Resort.</div>
+                </div>
+              </li>
+            
+              <li class="event-item" data-categories="">
+                <div class="event-time">After Bedtime</div>
+                <div class="event-body">
+                  <div class="event-title">Family & Holiday Trivia </div>
+                  <div class="event-note">Evening trivia session once back and the girls are asleep.</div>
+                </div>
+              </li>
+            
+            </ul>
+          </article>
+        
+          <article class="day-card" data-categories="outing travel">
+            <header class="day-header">
+              <span class="day-date">Wednesday, December 30</span>
+              <h3 class="day-title">Departures, Tahoe Slopes & Bay Discovery</h3>
+            </header>
+            <ul class="event-list">
+              
+              <li class="event-item" data-categories="travel">
+                <div class="event-time">Morning</div>
+                <div class="event-body">
+                  <div class="event-title">Cam & Tristan Depart <span class="tag tag-travel">Departure</span></div>
+                  <div class="event-note">Heading back to Boston.</div>
+                </div>
+              </li>
+            
+              <li class="event-item" data-categories="travel outing">
+                <div class="event-time">All Day</div>
+                <div class="event-body">
+                  <div class="event-title">Mat & Charlie: Tahoe Day Ski Trip <span class="tag tag-travel">Away / Ski Day</span></div>
+                  <div class="event-note">Away on a day ski trip to Tahoe.</div>
+                </div>
+              </li>
+            
+              <li class="event-item" data-categories="outing">
+                <div class="event-time">Morning</div>
+                <div class="event-body">
+                  <div class="event-title">Bay Area Discovery Museum (Sausalito) <span class="tag tag-outing">Outing</span></div>
+                  <div class="event-note">Toddler adventure under the Golden Gate Bridge for the Marin crew.</div>
+                </div>
+              </li>
+            
+              <li class="event-item" data-categories="">
+                <div class="event-time">Afternoon</div>
+                <div class="event-body">
+                  <div class="event-title">Flexible Post-Nap Play / Local Outing </div>
+                  <div class="event-note">Open local option after naps.</div>
+                </div>
+              </li>
+            
+            </ul>
+          </article>
+        
+          <article class="day-card" data-categories="outing res">
+            <header class="day-header">
+              <span class="day-date">Thursday, December 31</span>
+              <h3 class="day-title">New Year’s Eve</h3>
+            </header>
+            <ul class="event-list">
+              
+              <li class="event-item" data-categories="">
+                <div class="event-time">Morning</div>
+                <div class="event-body">
+                  <div class="event-title">Open / Flexible Morning </div>
+                  <div class="event-note">Easy local walk or playtime.</div>
+                </div>
+              </li>
+            
+              <li class="event-item" data-categories="outing res">
+                <div class="event-time">Evening</div>
+                <div class="event-body">
+                  <div class="event-title">New Year’s Eve Dinner Out <span class="tag tag-res">NYE Dinner</span></div>
+                  <div class="event-note">Festive NYE celebration dinner.</div>
+                </div>
+              </li>
+            
+            </ul>
+          </article>
+        
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Single-select focused schedule view logic
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    const dayCards = document.querySelectorAll('.day-card');
+    const filterStatus = document.getElementById('filter-status');
+
+    const statusLabels = {
+      all: 'Showing all scheduled days and activities.',
+      travel: 'Focused View: Arrivals, departures, ski trip, and shift changes only.',
+      outing: 'Focused View: Outings outside the house only.',
+      res: 'Focused View: Confirmed reservations and strict time windows only.'
+    };
+
+    filterButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const selected = btn.dataset.filter;
+        filterButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        filterStatus.textContent = statusLabels[selected] || '';
+
+        dayCards.forEach(card => {
+          const items = card.querySelectorAll('.event-item');
+          let visibleCount = 0;
+
+          items.forEach(item => {
+            const cats = (item.dataset.categories || '').split(' ');
+            const match = selected === 'all' || cats.includes(selected);
+            item.classList.toggle('hidden', !match);
+            if (match) visibleCount++;
+          });
+
+          card.classList.toggle('hidden', visibleCount === 0);
+        });
+      });
+    });
+
+    // Crisp pure white (#FFFFFF) falling snow animation
+    const canvas = document.getElementById('snow-canvas');
+    const ctx = canvas.getContext('2d');
+    const snowToggle = document.getElementById('snow-toggle');
+    let snowOn = true;
+    let flakes = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    for (let i = 0; i < 65; i++) {
+      flakes.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 3.2 + 1.5,
+        d: Math.random() * 0.8 + 0.35,
+        drift: Math.random() * 0.6 - 0.3
+      });
+    }
+
+    function drawSnow() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (snowOn) {
+        ctx.save();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.shadowColor = 'rgba(26, 36, 33, 0.25)';
+        ctx.shadowBlur = 4;
+        ctx.beginPath();
+        for (const f of flakes) {
+          ctx.moveTo(f.x, f.y);
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        }
+        ctx.fill();
+        ctx.restore();
+
+        for (const f of flakes) {
+          f.y += f.d;
+          f.x += f.drift;
+          if (f.y > canvas.height) {
+            f.y = -5;
+            f.x = Math.random() * canvas.width;
+          }
+          if (f.x > canvas.width) f.x = 0;
+          if (f.x < 0) f.x = canvas.width;
+        }
+      }
+      requestAnimationFrame(drawSnow);
+    }
+    drawSnow();
+
+    snowToggle.addEventListener('click', () => {
+      snowOn = !snowOn;
+      snowToggle.textContent = snowOn ? 'Snow: On' : 'Snow: Off';
+      if (!snowOn) ctx.clearRect(0, 0, canvas.width, canvas.height);
+    });
+  </script>
+</body>
+</html>
